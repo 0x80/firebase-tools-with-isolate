@@ -42,7 +42,7 @@
         "glob": "^10.5.0",
         "google-auth-library": "^9.11.0",
         "ignore": "^7.0.4",
-        "isolate-package": "1.37.0",
+        "isolate-package": "1.39.0",
         "js-yaml": "^4.2.0",
         "jsonwebtoken": "^9.0.2",
         "libsodium-wrappers": "^0.7.10",
@@ -16900,9 +16900,9 @@
       "integrity": "sha1-6PvzdNxVb/iUehDcsFctYz8s+hA="
     },
     "node_modules/isolate-package": {
-      "version": "1.37.0",
-      "resolved": "https://registry.npmjs.org/isolate-package/-/isolate-package-1.37.0.tgz",
-      "integrity": "sha512-EkaAY4j+Lg3LY7S2NhQxtJhY+WQAFO4Ickom58NwcxSpFdzfk0t4aitJ8sKtp/UKVelB9w9Pmv04N+XAqC3y6w==",
+      "version": "1.39.0",
+      "resolved": "https://registry.npmjs.org/isolate-package/-/isolate-package-1.39.0.tgz",
+      "integrity": "sha512-B728DoQKEhKDeFgN3YH861jPbIFtJayuJzG8EGjuoPziZL2YfoPCw2jXQe+tieDBWjAhcIK5mih1OWAHkC9Kmw==",
       "license": "MIT",
       "dependencies": {
         "@npmcli/arborist": "^9.4.2",
@@ -38445,9 +38445,9 @@
       "integrity": "sha1-6PvzdNxVb/iUehDcsFctYz8s+hA="
     },
     "isolate-package": {
-      "version": "1.37.0",
-      "resolved": "https://registry.npmjs.org/isolate-package/-/isolate-package-1.37.0.tgz",
-      "integrity": "sha512-EkaAY4j+Lg3LY7S2NhQxtJhY+WQAFO4Ickom58NwcxSpFdzfk0t4aitJ8sKtp/UKVelB9w9Pmv04N+XAqC3y6w==",
+      "version": "1.39.0",
+      "resolved": "https://registry.npmjs.org/isolate-package/-/isolate-package-1.39.0.tgz",
+      "integrity": "sha512-B728DoQKEhKDeFgN3YH861jPbIFtJayuJzG8EGjuoPziZL2YfoPCw2jXQe+tieDBWjAhcIK5mih1OWAHkC9Kmw==",
       "requires": {
         "@npmcli/arborist": "^9.4.2",
         "@npmcli/config": "^10.8.1",
