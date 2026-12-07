@@ -69,6 +69,45 @@ jobs:
             echo "version=$INPUT_VERSION" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Verify isolate-package provenance
+        env:
+          ISOLATE_VERSION: ${{ steps.isolate.outputs.version }}
+        run: |
+          # The install step exempts isolate-package from upstream's 21-day
+          # minimum release age. In place of that wait, require proof that the
+          # release was built by the isolate-package repository's own publish
+          # workflow, which a stolen npm token cannot fake.
+          VERIFY_DIR=$(mktemp -d)
+          cd "$VERIFY_DIR"
+          npm init -y > /dev/null
+          npm install --ignore-scripts --no-audit --no-fund "isolate-package@$ISOLATE_VERSION"
+
+          # Checks the registry signatures and the Sigstore attestations of the
+          # downloaded tarballs, including that each attestation matches its tarball.
+          npm audit signatures
+
+          # The attestation must exist and name the expected builder. The
+          # repository is pinned by its numeric ID, which survives a rename and
+          # cannot be claimed by a new repository under the same name. The ref
+          # is left open because pre-releases are published from feature branches.
+          ATTESTATIONS_URL=$(npm view "isolate-package@$ISOLATE_VERSION" dist.attestations.url)
+          if [[ -z "$ATTESTATIONS_URL" ]]; then
+            echo "::error::isolate-package@$ISOLATE_VERSION has no provenance attestation"
+            exit 1
+          fi
+          curl -fsSL "$ATTESTATIONS_URL" | jq -e '
+            [.attestations[]
+              | select(.predicateType == "https://slsa.dev/provenance/v1")
+              | .bundle.dsseEnvelope.payload | @base64d | fromjson
+              | .predicate.buildDefinition
+              | .internalParameters.github.repository_id == "637075224"
+                and .externalParameters.workflow.path == ".github/workflows/publish.yml"]
+            | length > 0 and all' > /dev/null || {
+            echo "::error::isolate-package@$ISOLATE_VERSION was not built by the publish workflow of 0x80/isolate-package"
+            exit 1
+          }
+          echo "Provenance verified for isolate-package@$ISOLATE_VERSION"
+
       - name: Update dependency
         env:
           ISOLATE_VERSION: ${{ steps.isolate.outputs.version }}
@@ -77,7 +116,18 @@ jobs:
           npm pkg set "dependencies.isolate-package=$ISOLATE_VERSION"
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          # The .npmrc from upstream refuses any version published in the last
+          # 21 days, which blocks a fresh isolate-package release. We publish
+          # isolate-package ourselves, so exempt it. A command-line
+          # --min-release-age-exclude replaces the .npmrc list instead of
+          # extending it, so pass upstream's patterns back alongside ours.
+          IFS=',' read -ra PATTERNS <<< "$(npm config get min-release-age-exclude)"
+          EXCLUDE_FLAGS=()
+          for PATTERN in "${PATTERNS[@]}" isolate-package; do
+            EXCLUDE_FLAGS+=("--min-release-age-exclude=$PATTERN")
+          done
+          npm install "${EXCLUDE_FLAGS[@]}"
 
       - name: Build
         run: npm run build
