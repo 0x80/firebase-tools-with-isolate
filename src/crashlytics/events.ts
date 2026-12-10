@@ -1,3 +1,4 @@
+import { GOOG_USER_PROJECT_HEADER } from "../apiv2";
 import { dump, DumpOptions } from "js-yaml";
 import { logger } from "../logger";
 import { FirebaseError } from "../error";
@@ -55,6 +56,7 @@ export async function listEvents(
     method: "GET",
     headers: {
       "Content-Type": "application/json",
+      [GOOG_USER_PROJECT_HEADER]: requestProjectNumber,
     },
     path: `/projects/${requestProjectNumber}/apps/${appId}/events`,
     queryParams: queryParams,
@@ -116,6 +118,7 @@ export async function batchGetEvents(
     method: "GET",
     headers: {
       "Content-Type": "application/json",
+      [GOOG_USER_PROJECT_HEADER]: requestProjectNumber,
     },
     path: `/projects/${requestProjectNumber}/apps/${appId}/events:batchGet`,
     queryParams: queryParams,
@@ -130,9 +133,9 @@ export async function batchGetEvents(
  */
 export function formatFrames(origFrames: Frame[], maxFrames = DEFAULT_MAX_FRAMES): string[] {
   const frames: Frame[] = origFrames || [];
-  const shouldTruncate = frames.length > maxFrames;
-  const sliceCount = maxFrames > 1 ? maxFrames - 1 : 1;
-  const framesToFormat = shouldTruncate ? frames.slice(0, sliceCount) : frames;
+  const limit = Math.max(0, maxFrames);
+  const shouldTruncate = frames.length > limit;
+  const framesToFormat = shouldTruncate ? frames.slice(0, limit) : frames;
   const formatted = framesToFormat.map((frame) => {
     let line = `at`;
     if (frame.symbol) {
